@@ -7,7 +7,7 @@ from googleapiclient.discovery import build
 from app.config import settings
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.modify"]
-PROCESS_LABEL = "ai-processed"
+PROCESSED_LABEL = "ai-processed"
 ESCALATED_LABEL = "needs-human"
 
 
@@ -35,7 +35,7 @@ class Gmail:
         labels = self.users.labels().list(userId="me").execute().get("labels", [])
         ids = {label["name"]: label["id"] for label in labels}
 
-        for name in (PROCESS_LABEL, ESCALATED_LABEL):
+        for name in (PROCESSED_LABEL, ESCALATED_LABEL):
             if name not in ids:
                 label = (
                     self.users.labels()
@@ -51,7 +51,7 @@ class Gmail:
             self.users.messages()
             .list(
                 userId="me",
-                q=f"in:inbox -label:{PROCESS_LABEL}",
+                q=f"in:inbox -label:{PROCESSED_LABEL}",
                 maxResults=max_results,
             )
             .execute()
