@@ -13,7 +13,7 @@ Friendly, calm, and short. Write like a helpful person in a small team, not like
 ## Sign-off
 
 End every email with:
-Harbor & Pine support
+Capsule Home Corp. support
 
 ## Never
 

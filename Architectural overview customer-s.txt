@@ -1,0 +1,114 @@
+● Architectural overview: customer-support
+
+  I read all the application code, the scripts, evals, knowledge base, and the SQL migration. I didn't open .env or credentials.json, didn't run anything,
+  and changed no files.
+
+  1. Overall architecture
+
+  This is a polling worker that answers support email with LLMs. A single synchronous process reads Gmail, classifies each message, drafts an answer from a
+  Postgres knowledge base, then replies or escalates to a person.
+
+  The main design idea is "the models propose, Python decides". The LLMs return typed Pydantic objects, and ordinary code in decide.py and rules.py picks
+  the outcome.
+
+  FastAPI is present but only serves /health, and it isn't connected to the poller.
+
+  2. Structure
+
+  app/
+    main.py        FastAPI, /health only
+    poller.py      worker entry point and loop
+    pipeline.py    handles one message end to end
+    guards.py      skips own, auto-submitted and bulk mail
+    gmail.py       Gmail client and message parsing
+    db.py          all SQL
+    config.py      settings from the environment
+    ai/
+      classifier.py  LLM 1: section, needs_human, acknowledgement
+      agent.py       LLM 2: drafts the reply using KB tools
+      rules.py       next step for a product problem
+      decide.py      combines the above into a Decision
+      schemas.py     Pydantic models
+  knowledge_base/  6 Markdown files, seeded into Postgres
+  supabase/        config and one migration
+  scripts/         OAuth token, KB seeding, Gmail check
+  evals/           18 example emails (untracked, no runner)
+  playground/      manual decide() script (untracked)
+
+  3. Module responsibilities
+
+  The layering is clean: poller → pipeline → {gmail, guards, db, ai.decide}. SQL stays in db.py (plus the seed script), and Gmail calls stay in gmail.py.
+  rules.py and guards.py have no I/O, so they are easy to test.
+
+  4. How a message flows
+
+  1. poll_once lists up to 10 inbox messages without the ai-processed label.
+  2. db.start_event claims the message through a unique key. Failed messages can be reclaimed.
+  3. guards.skip_reason filters out mail the bot shouldn't answer.
+  4. The ticket and inbound message are saved. If the thread has the needs-human label, processing stops there.
+  5. decide() runs the classifier. Attachments or needs_human lead to escalation.
+  6. Otherwise the agent drafts a reply. It escalates if the agent asks to, information is missing, a rule needs staff action, or the reply promises
+     something.
+  7. The customer gets the answer or an acknowledgement, then the ticket, labels and event are updated.
+
+  Errors mark the event failed. It is retried on later polls, up to 3 attempts.
+
+  5. Database and external services
+
+  - Postgres (Supabase): raw parameterised SQL through psycopg, with a new autocommit connection per call. The tables are events, tickets, messages and
+    knowledge_base. Row-level security is on with no policies, which blocks Supabase's public API roles by default.
+  - Gmail: OAuth refresh token. The client is rebuilt on every poll.
+  - LLMs: Pydantic AI, with models set by environment variables. The code defaults to OpenAI, while .env.example uses Anthropic.
+
+  6. Tests
+
+  There are no automated tests or CI. evals/typical_emails.py is a good labelled dataset, but nothing imports it. pydantic-evals is installed and unused.
+
+  Areas for improvement
+
+  Fix before using a real inbox
+
+  1. Interrupted messages are lost (pipeline.py:22). If the process dies mid-message, the event stays processing. The next poll can't claim it, labels it
+     processed and moves on. The same happens if the database is down when fail_event runs. Add a claim timeout.
+  2. Retries can send duplicate emails (pipeline.py:60). Any failure after send_reply makes the next poll send again. Record the outbound reply before
+     sending, and check it on retry.
+  3. Messages that fail three times disappear (pipeline.py:33). They're labelled processed, with no needs-human label and no reply. Escalate them instead.
+  4. The first run answers old mail (gmail.py:54). The query has no date limit, so it works through the whole existing inbox. Add a start date.
+  5. The "AI" check breaks French and Italian replies (agent.py:70). The case-insensitive \bAI\b matches "j'ai" and the Italian word "ai". Repeated
+     rejections raise an error, which then leads to problem 3. Match uppercase AI only.
+  6. scripts/gmail_check.py:16 sends a real reply to the newest unprocessed email. Make it read-only by default.
+
+  Correctness and safety
+
+  7. Two unread messages in one thread can get two replies, because each is answered using the full thread. Process only the newest one per thread.
+  8. Python's decision isn't fully enforced. When the rules say valve-check or ask-details, nothing checks that the draft does that. promises_an_action is
+     also the model grading itself.
+  9. Acknowledgements are sent unchecked, even for suspected prompt injection. Translated templates would be safer. The prompt also signs off as "Capsule
+     Corp." instead of "Capsule Home Corp." (classifier.py:26).
+  10. Proposed actions get lost. decide.py:26-29 can escalate before the issue is resolved, so staff don't see the suggested fix.
+  11. The model has no dates. days_since_delivery decides between a new board and a patch kit, but the thread text has no message dates or current date.
+  12. Sender roles can be spoofed (gmail.py:149). Putting the support address in a display name makes a customer look like support. Use parseaddr, as
+      guards.py does.
+  13. Reply loops are possible. Outgoing mail has no Auto-Submitted header, and there is no per-thread reply limit.
+  14. HTML-only emails are cut to Gmail's short snippet (gmail.py:120).
+
+  Operations and maintenance
+
+  15. Outages are quiet. The README says the Gmail token expires every 7 days. The poller then only logs errors, while /health still says ok. Add a
+      heartbeat and alerts.
+  16. Customer data goes to the logs, because the full decision, including the reply, is logged (pipeline.py:30).
+  17. Deleted or renamed KB entries stay live, because seeding only upserts.
+  18. Policy is duplicated across prompts, the KB and rules.py, so the copies can drift.
+  19. Settings and agents are created at import, which makes testing harder. Even seeding the KB needs Google credentials.
+  20. Smaller cleanup: add a connection pool, remove the unused dashboard_* settings, and check the README's supabase db push commands. As far as I know,
+      that command targets the linked remote by default, not the local database.
+
+  Suggested order
+
+  1. Fix items 1–6. Most are small, but 1 and 2 probably need a migration.
+  2. Add pytest coverage for rules.py, guards.py, Gmail parsing, decide() with stubbed models, and the pipeline's failure paths.
+  3. Build the eval runner before changing prompts or models, and add multi-turn, French/Italian and injection cases.
+  4. Work through items 7–14, then operations.
+
+  The structure is sound for this size and doesn't need a redesign. The main weakness is delivery reliability: making sure each customer gets exactly one
+  response, or reaches a person. I'd start with items 1–3 as one change, since they share the same event state logic.

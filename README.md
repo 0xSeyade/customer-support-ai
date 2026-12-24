@@ -6,7 +6,7 @@
 
 `uv run fastapi dev app/main.py`
 
-### Run python file
+### Run a python file. For example:
 
 `uv run python -m app.gmail`
 
@@ -17,3 +17,15 @@
 - Create new tables: `supabase migration new create_tables`
 - Local DB: `supabase db push`
 - Remote DB: `supabase db push --remote`
+
+If you've made a change in the knowledge base, you have to re-seed the database:
+
+- `uv run python -m scripts.seed_knowledge_base`
+
+To run the email poller:
+
+-`uv run python -m app.poller`
+
+To refresh the Gmail refresh token, run the `scripts/get_refresh_token.py` every time the token expired, because you are still in `Testing` mode in the Google Auth Platform (every 7 days for now):
+
+- `uv run python scripts/get_refresh_token.py`

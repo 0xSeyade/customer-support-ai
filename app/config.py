@@ -9,8 +9,10 @@ class Settings(BaseSettings):
     google_client_secret: str
     google_refresh_token: str
     database_url: str
-    classifier_model: str = "anthropic:claude-haiku-5-5"
-    agent_model: str = "anthropic:claude-sonnet-5-5"
+    # classifier_model: str = "anthropic:claude-haiku-5-5"
+    # agent_model: str = "anthropic:claude-sonnet-5-5"
+    classifier_model: str = "openai:gpt-6-luna"
+    agent_model: str = "openai:gpt-6.1-terra"
     poll_interval_seconds: int = 60
     dashboard_username: str = "admin"
     dashboard_password: str = ""

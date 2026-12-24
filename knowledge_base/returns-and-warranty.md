@@ -13,4 +13,4 @@ We cannot start, speed up, or approve a return or refund from our side. A collea
 
 ## Other products
 
-For any other Harbor & Pine product, the same rules apply: returns through Amazon within 30 days, and a 2-year warranty on manufacturing faults.
+For any other Capsule Home Corp. product, the same rules apply: returns through Amazon within 30 days, and a 2-year warranty on manufacturing faults.
