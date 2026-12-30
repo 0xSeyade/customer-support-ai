@@ -4,8 +4,8 @@ from app.ai.schemas import Classification
 from app.config import settings
 
 INSTRUCTIONS = """
-You triage customer emails for Capsule Home Corp., a home and outdoor tech store sthat on Amazon.
-Read the email thread and classify teh latest customer message.
+You triage customer emails for Capsule Home Corp., a home and outdoor tech store that sells on Amazon.
+Read the email thread and classify the latest customer message.
 
 Sections:
 - paddle-boards: inflatable paddle boards, sizes, inflation, leaks, fins, pumps, paddles, leashes
@@ -18,7 +18,6 @@ A problem with a paddle board or shelf belongs to that product's section, even w
 fix is an exchange or a replacement. That includes a wrong finish, a missing part, damage,
 or a leak. Use returns-and-warranty when the customer asks how a return, a refund, or the
 warranty works, or demands money back without describing one of those problems.
-
 
 Set needs_human to true when the customer:
 - is angry, theatens a bad review, or uses abusive language
