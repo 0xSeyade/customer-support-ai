@@ -3,7 +3,7 @@ def email(sender: str, subject: str, body: str) -> str:
     return f"Subject: {subject}\n\nCustomer ({sender}):\n{body}"
 
 
-TYPICAL_EMAILS = [
+EVALS_MOCK_EMAILS = [
     {
         "name": "board-size-90kg",
         "email": email(

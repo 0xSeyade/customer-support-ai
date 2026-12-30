@@ -2,11 +2,11 @@
 
 ## Run the app: basic command
 
-### Run API
+### Run API server
 
 `uv run fastapi dev app/main.py`
 
-### Run a python file. For example:
+### Run a python module. For example:
 
 `uv run python -m app.gmail`
 
