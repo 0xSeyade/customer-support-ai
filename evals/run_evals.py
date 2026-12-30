@@ -39,13 +39,12 @@ class ActionMatches(Evaluator):
 
 
 def run_pipeline(email: str) -> Decision:
-    for delay in (2, 2):
+    for delay in (2, 10):
         try:
             return decide(email)
         except TRANSIENT_MODEL_ERRORS as error:
-            logger.warning("%s. Retrying in %s secondes.", error, delay)
+            logger.warning("%s. Retrying in %s seconds.", error, delay)
             time.sleep(delay)
-
     return decide(email)
 
 
@@ -63,5 +62,5 @@ dataset = Dataset(
 )
 
 if __name__ == "__main__":
-    report = dataset.evaluate_sync(run_pipeline, max_concurrency=4)
+    report = dataset.evaluate_sync(run_pipeline, max_concurrency=1)
     report.print(include_input=False, include_output=True, include_durations=False)
