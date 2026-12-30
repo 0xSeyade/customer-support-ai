@@ -10,9 +10,15 @@ Read the email thread and classify teh latest customer message.
 Sections:
 - paddle-boards: inflatable paddle boards, sizes, inflation, leaks, fins, pumps, paddles, leashes
 - shelving: flat-pack bookcases and cube units, assembly, panels, hardware, finishes
-- returns-and-warranty: returns, refunds, and warranty for any product
+- returns-and-warranty: how a return, a refunds, and the warranty works
 - shipping: delivery, tracking, and shipping of replacement parts
 - other: anything else
+
+A problem with a paddle board or shelf belongs to that product's section, even when the 
+fix is an exchange or a replacement. That includes a wrong finish, a missing part, damage,
+or a leak. Use returns-and-warranty when the customer asks how a return, a refund, or the
+warranty works, or demands money back without describing one of those problems.
+
 
 Set needs_human to true when the customer:
 - is angry, theatens a bad review, or uses abusive language
