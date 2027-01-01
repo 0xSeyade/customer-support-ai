@@ -29,3 +29,8 @@ To run the email poller:
 To refresh the Gmail refresh token, run the `scripts/get_refresh_token.py` every time the token expired, because you are still in `Testing` mode in the Google Auth Platform (every 7 days for now):
 
 - `uv run python scripts/get_refresh_token.py`
+
+### Access to VPS:
+
+use this cmd to access the VPS (replace `$HOME` for `~` on a Mac):
+`ssh -o IdentitiesOnly=yes -i "$HOME/.ssh/hostinger-support" root@<VPS_IPV4>`, replace `<VPS_IP4>` with your VPS IP4 address.
