@@ -5,7 +5,7 @@ ENV PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOA
 
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev -no-install-project
+RUN uv sync --locked --no-dev --no-install-project
 
 COPY app ./app
 ENV PATH="/app/.venv/bin:$PATH"
